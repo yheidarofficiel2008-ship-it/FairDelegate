@@ -1,0 +1,39 @@
+{
+  "entities": {
+    "UserSession": {
+      "title": "User Session",
+      "description": "Configuration de la session MUN de l'utilisateur",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "ID de l'utilisateur" },
+        "committee": { "type": "string", "description": "Nom du comité" },
+        "myDelegation": { "type": "string", "description": "Pays représenté" },
+        "otherDelegations": { "type": "array", "items": { "type": "string" }, "description": "Autres pays d'intérêt" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "committee", "myDelegation"]
+    },
+    "SearchHistory": {
+      "title": "Search History",
+      "description": "Historique des recherches de données",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "query": { "type": "string" },
+        "response": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "query", "response", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/sessions/{uid}": {
+      "schema": "UserSession",
+      "description": "Configuration de session par utilisateur"
+    },
+    "/history/{historyId}": {
+      "schema": "SearchHistory",
+      "description": "Historique global des recherches filtré par UID"
+    }
+  }
+}

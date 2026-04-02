@@ -1,0 +1,69 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: sessions
+// Document ID: {uid}
+// Fields:
+//   - uid: string (required)
+//   - committee: string (required)
+//   - myDelegation: string (required)
+//   - otherDelegations: list (optional)
+//   - updatedAt: timestamp (required)
+//
+// Collection: history
+// Document ID: auto-generated
+// Fields:
+//   - uid: string (required)
+//   - query: string (required)
+//   - response: string (required)
+//   - timestamp: timestamp (required)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function isValidSession(data) {
+      return data.keys().hasAll(['uid', 'committee', 'myDelegation', 'updatedAt']) &&
+             data.uid == request.auth.uid &&
+             data.committee is string && data.committee.size() < 200 &&
+             data.myDelegation is string && data.myDelegation.size() < 100 &&
+             data.updatedAt is timestamp;
+    }
+
+    function isValidHistory(data) {
+      return data.keys().hasAll(['uid', 'query', 'response', 'timestamp']) &&
+             data.uid == request.auth.uid &&
+             data.query is string && data.query.size() < 1000 &&
+             data.response is string && data.response.size() < 10000 &&
+             data.timestamp is timestamp;
+    }
+
+    // Rules
+    match /sessions/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidSession(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    match /history/{historyId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && isValidHistory(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+  }
+}

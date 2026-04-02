@@ -1,0 +1,5 @@
+{
+  "name": "MUN Delegate Data Panel",
+  "description": "Un assistant IA pour les délégués MUN fournissant des données brutes, statistiques et positions officielles sans rédaction de discours.",
+  "requestFramePermissions": []
+}
